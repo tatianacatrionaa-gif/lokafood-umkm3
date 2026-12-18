@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ea580c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>LokaFood - Katalog & Pemesanan UMKM Kuliner + Google Maps</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mobile-frame {
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #ffffff;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .screen { display: none; flex: 1; flex-direction: column; }
+        .screen.active { display: flex; }
+
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #181310;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.7s ease;
+        }
+        #splash-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+        }
+        .splash-emblem {
+            width: 64px;
+            height: 64px;
+            border: 1px solid rgba(234, 88, 12, 0.45);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: scale(0.92);
+            animation: splashReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+            position: relative;
+        }
+        .splash-emblem::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .splash-wordmark {
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            color: #faf8f5;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: splashUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards;
+        }
+        .splash-wordmark span {
+            color: #ea580c;
+            font-weight: 500;
+        }
+        .splash-tagline {
+            font-size: 0.68rem;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: rgba(250, 248, 245, 0.52);
+            margin-top: 0.65rem;
+            opacity: 0;
+            transform: translateY(6px);
+            animation: splashUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.52s forwards;
+        }
+        .splash-line-wrap {
+            width: 112px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.12);
+            margin-top: 2rem;
+            overflow: hidden;
+            opacity: 0;
+            animation: splashFade 0.5s ease 0.55s forwards;
+        }
+        .splash-line-bar {
+            width: 100%;
+            height: 100%;
+            background: #ea580c;
+            transform-origin: left;
+            transform: scaleX(0);
+            animation: splashProgress 1.55s cubic-bezier(0.65, 0, 0.35, 1) 0.6s forwards;
+        }
+        @keyframes splashReveal {
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes splashUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes splashFade {
+            to { opacity: 1; }
+        }
+        @keyframes splashProgress {
+            to { transform: scaleX(1); }
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        .flex { display: flex; }
+        .flex-1 { flex: 1 1 0%; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-around { justify-content: space-around; }
+        .justify-center { justify-content: center; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-x-auto { overflow-x: auto; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        .border { border: 1px solid #e5e7eb; }
+        .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .bg-white { background-color: #ffffff; }
+        .bg-orange-600 { background-color: #ea580c; }
+        .text-white { color: #ffffff; }
+        .text-gray-900 { color: #111827; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-500 { color: #6b7280; }
+        .text-orange-600 { color: #ea580c; }
+        .text-green-700 { color: #15803d; }
+        .bg-green-100 { background-color: #dcfce7; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 0.75rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .pb-20 { padding-bottom: 5rem; }
+        .w-full { width: 100%; }
+        .w-28 { width: 7rem; }
+        .h-32 { height: 8rem; }
+        .object-cover { object-fit: cover; }
+        .text-xs { font-size: 0.75rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xl { font-size: 1.25rem; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .hidden { display: none !important; }
+        .fixed { position: fixed; }
+        .bottom-0 { bottom: 0; }
+        .z-20 { z-index: 20; }
+
+        .spotlight-card {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffffff 68%, #ffedd5 100%);
+            border: 1px solid #fed7aa;
+            border-radius: 1rem;
+            padding: 0.7rem;
+            box-shadow: 0 2px 10px rgba(234, 88, 12, 0.06);
+        }
+        .spotlight-track {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            gap: 0.6rem;
+        }
+        .spotlight-slide {
+            flex: 0 0 100%;
+            scroll-snap-align: start;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            cursor: pointer;
+        }
+        .spotlight-img {
+            width: 4.25rem;
+            height: 4.25rem;
+            border-radius: 0.75rem;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid rgba(234, 88, 12, 0.2);
+        }
+        .spotlight-dot {
+            height: 5px;
+            border-radius: 9999px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div id="splash-screen" aria-label="Memuat LokaFood">
+    <div class="splash-inner">
+        <div class="splash-emblem">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#faf8f5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                <circle cx="12" cy="9" r="2.2" fill="#ea580c" stroke="none"/>
+            </svg>
+        </div>
+        <div class="splash-wordmark">Loka<span>Food</span></div>
+        <div class="splash-tagline">Kurasi Kuliner Lokal</div>
+        <div class="splash-line-wrap">
+            <div class="splash-line-bar"></div>
+        </div>
+    </div>
+</div>
+
+<div class="mobile-frame">
+    <div id="proto-badge" class="bg-slate-800 text-white text-[11px] px-3 py-1.5 flex justify-between items-center">
+        <span id="screen-indicator" class="font-semibold text-amber-400">Layar 1/7: Beranda (22 UMKM)</span>
+        <button onclick="document.getElementById('proto-badge').style.display='none'" class="text-slate-400 hover:text-white">Sembunyikan Bar</button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LAYAR 1: BERANDA (KATALOG UMKM)            -->
+    <!-- ========================================== -->
+    <section id="screen-1" class="screen active pb-20">
+        <div class="bg-orange-600 text-white px-4 pt-5 pb-6 rounded-b-3xl shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <div>
+                    <p class="text-xs text-orange-100 flex items-center gap-1">
+                        <i class="fa-solid fa-location-dot"></i> Sekitar Kampus & Kos • Lhokseumawe
+                    </p>
+                    <h1 class="text-xl font-extrabold tracking-tight">Katalog UMKM LokaFood</h1>
+                </div>
+                <div class="w-9 h-9 bg-orange-500 rounded-full flex items-center justify-center font-bold text-sm border border-orange-400">
+                    LF
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <button type="button" onclick="requestUserLocation()" class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 border border-white/20">
+                    <i class="fa-solid fa-location-crosshairs"></i> Gunakan Lokasi Saya
+                </button>
+                <span id="location-status-text" class="text-[10px] text-orange-100 text-right leading-tight"></span>
+            </div>
+
+            <div onclick="goToScreen(2)" class="bg-white text-gray-500 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-sm cursor-pointer">
+                <i class="fa-solid fa-magnifying-glass text-orange-500 text-sm"></i>
+                <span class="text-sm">Cari menu hemat, warung, atau lokasi...</span>
+            </div>
+
+            <div class="mt-3.5 spotlight-card">
+                <div class="flex items-center justify-between mb-1.5 px-0.5">
+                    <span id="spotlight-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-600 text-white">Promo Hari Ini</span>
+                    <div class="flex items-center gap-1" id="spotlight-dots"></div>
+                </div>
+                <div id="spotlight-track" class="spotlight-track no-scrollbar"></div>
+            </div>
+        </div>
+
+        <div class="px-4 mt-4">
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="home-categories">
+                <button onclick="filterHomeCategory('Semua', this)" class="cat-btn bg-orange-600 text-white px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">Semua (22)</button>
+                <button onclick="filterHomeCategory('Makanan', this)" class="cat-btn bg-gray-100 text-gray-700 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">Makanan</button>
+                <button onclick="filterHomeCategory('Minuman', this)" class="cat-btn bg-gray-100 text-gray-700 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">Minuman</button>
+                <button onclick="filterHomeCategory('Cemilan', this)" class="cat-btn bg-gray-100 text-gray-700 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">Cemilan</button>
+            </div>
+        </div>
+
+        <div class="px-4 mt-4 flex-1">
+            <div class="flex justify-between items-center mb-1">
+                <h2 class="font-bold text-gray-800 text-sm">Rekomendasi Sekitar Kos</h2>
+                <span class="text-xs text-gray-500" id="umkm-count">22 UMKM tersedia</span>
+            </div>
+            <p class="text-[10px] text-gray-400 mb-3">Jarak garis lurus dari lokasi Anda</p>
+            <div id="umkm-list" class="space-y-3"></div>
+        </div>
+
+        <nav class="fixed bottom-0 w-full max-w-[420px] bg-white border-t border-gray-200 flex justify-around py-2.5 px-2 z-20">
+            <button onclick="goToScreen(1)" class="flex flex-col items-center text-orange-600 text-xs font-bold">
+                <i class="fa-solid fa-store text-base mb-0.5"></i>
+                Beranda
+            </button>
+            <button onclick="checkActiveOrder()" class="flex flex-col items-center text-gray-400 hover:text-orange-600 text-xs font-medium relative">
+                <i class="fa-solid fa-receipt text-base mb-0.5"></i>
+                Pesanan
+                <span id="nav-order-dot" class="hidden w-2 h-2 bg-red-500 rounded-full absolute top-0 right-1"></span>
+            </button>
+            <button onclick="alert('LokaFood App v4.5 • Data pesanan tersimpan lokal di perangkat.')" class="flex flex-col items-center text-gray-400 hover:text-orange-600 text-xs font-medium">
+                <i class="fa-solid fa-user text-base mb-0.5"></i>
+                Profil
+            </button>
+        </nav>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- LAYAR 2: CARI & FILTER + PETA SEBARAN      -->
+    <!-- ========================================== -->
+    <section id="screen-2" class="screen pb-6">
+        <div class="p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
+            <div class="flex items-center gap-2.5 mb-3">
+                <button onclick="goToScreen(1)" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700">
+                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                </button>
+                <div class="flex-1 relative">
+                    <input type="text" id="search-input" oninput="runSearchAndFilter()" placeholder="Ketik menu (misal: ayam, kopi, mie) atau UMKM..." class="w-full bg-gray-100 text-sm rounded-xl pl-9 pr-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-3.5"></i>
+                </div>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                <button id="filter-budget" onclick="toggleSearchFilter('budget')" class="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1">
+                    <i class="fa-solid fa-wallet text-orange-500"></i> Budget &lt; Rp20 rb
+                </button>
+                <button id="filter-open" onclick="toggleSearchFilter('open')" class="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1">
+                    <i class="fa-solid fa-clock text-green-600"></i> Buka Sekarang
+                </button>
+                <button id="filter-near" onclick="toggleSearchFilter('near')" class="border border-gray-300 text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1">
+                    <i class="fa-solid fa-location-arrow text-blue-500"></i> Terdekat (&lt; 500m)
+                </button>
+            </div>
+        </div>
+
+        <div class="p-4 flex-1 space-y-3">
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-blue-600"></i>
+                        <span class="text-xs font-bold text-blue-900">Peta Lokasi Area Kampus</span>
+                    </div>
+                    <button onclick="toggleAreaMap()" id="btn-toggle-area-map" class="text-[11px] bg-blue-600 text-white font-semibold px-2.5 py-1 rounded-lg">
+                        Tampilkan Peta
+                    </button>
+                </div>
+                <div id="area-map-container" class="hidden mt-3 rounded-xl overflow-hidden border border-blue-200">
+                    <iframe
+                        id="area-google-map"
+                        width="100%"
+                        height="200"
+                        style="border:0;"
+                        loading="lazy"
+                        allowfullscreen
+                        referrerpolicy="no-referrer-when-downgrade"
+                        src="https://maps.google.com/maps?q=5.2015,97.0632&hl=id&z=15&output=embed">
+                    </iframe>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center">
+                <p class="text-xs text-gray-500" id="search-result-info">Menampilkan semua hasil yang cocok</p>
+                <span class="text-[10px] text-gray-400">Jarak garis lurus dari lokasi Anda</span>
+            </div>
+            <div id="search-results" class="space-y-3"></div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- LAYAR 3: HALAMAN UMKM + GOOGLE MAPS ASLI   -->
+    <!-- ========================================== -->
+    <section id="screen-3" class="screen pb-24">
+        <div class="relative">
+            <img id="umkm-cover" src="" alt="Sampul UMKM" class="w-full h-44 object-cover">
+            <button onclick="goToScreen(1)" class="absolute top-4 left-4 w-9 h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-gray-800 shadow">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </button>
+            <div class="bg-white rounded-t-3xl -mt-6 relative px-4 pt-5 pb-3 border-b border-gray-100">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span id="umkm-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-700 uppercase">Buka</span>
+                        <h2 id="umkm-title" class="text-lg font-extrabold text-gray-900 mt-1">Nama UMKM</h2>
+                        <p id="umkm-meta" class="text-xs text-gray-500 mt-0.5">Jenis Usaha • Jam Buka • Jarak</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] text-gray-400 block">Kisaran</span>
+                        <span id="umkm-price-range" class="text-xs font-bold text-orange-600">Rp10rb - Rp18rb</span>
+                    </div>
+                </div>
+
+                <div class="mt-3 bg-gray-50 border border-gray-200 rounded-2xl p-3">
+                    <div class="flex justify-between items-start gap-2">
+                        <div class="flex items-start gap-2">
+                            <i class="fa-solid fa-location-dot text-red-500 mt-0.5 text-sm"></i>
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">Lokasi UMKM</p>
+                                <p id="umkm-address-text" class="text-[11px] text-gray-600 leading-snug">Alamat lengkap UMKM</p>
+                                <p id="umkm-distance-note" class="text-[10px] text-gray-400 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <a id="umkm-gmaps-link" href="#" target="_blank" rel="noopener" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-sm">
+                            <i class="fa-solid fa-diamond-turn-right"></i> Rute Maps
+                        </a>
+                    </div>
+
+                    <div class="mt-2.5 rounded-xl overflow-hidden border border-gray-200 bg-gray-200">
+                        <iframe
+                            id="umkm-google-map"
+                            width="100%"
+                            height="155"
+                            style="border:0;"
+                            loading="lazy"
+                            allowfullscreen
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="">
+                        </iframe>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-4 border-b border-gray-100" id="umkm-menu-tabs">
+                    <button onclick="filterUmkmMenu('Semua', this)" class="menu-tab text-orange-600 border-b-2 border-orange-600 pb-2 text-xs font-bold">Semua</button>
+                    <button onclick="filterUmkmMenu('Makanan', this)" class="menu-tab text-gray-500 pb-2 text-xs font-semibold">Makanan</button>
+                    <button onclick="filterUmkmMenu('Minuman', this)" class="menu-tab text-gray-500 pb-2 text-xs font-semibold">Minuman</button>
+                    <button onclick="filterUmkmMenu('Cemilan', this)" class="menu-tab text-gray-500 pb-2 text-xs font-semibold">Cemilan</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="umkm-menu-list" class="p-4 space-y-3 flex-1"></div>
+
+        <div id="floating-cart-bar" class="hidden fixed bottom-4 left-0 right-0 max-w-[420px] mx-auto px-4 z-20">
+            <button onclick="goToScreen(5)" class="w-full bg-orange-600 hover:bg-orange-700 text-white rounded-2xl p-3.5 shadow-lg flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <span id="float-qty" class="bg-orange-800 text-xs font-bold px-2.5 py-1 rounded-lg">0 item</span>
+                    <span class="text-sm font-bold">Lihat Keranjang</span>
+                </div>
+                <span id="float-total" class="text-sm font-extrabold">Rp0</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- LAYAR 4: DETAIL MENU                       -->
+    <!-- ========================================== -->
+    <section id="screen-4" class="screen pb-24">
+        <div class="relative">
+            <img id="detail-img" src="" alt="Foto Menu" class="w-full h-60 object-cover">
+            <button onclick="goToScreen(3)" class="absolute top-4 left-4 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center text-gray-800 shadow">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </button>
+        </div>
+
+        <div class="p-5 flex-1">
+            <div class="flex justify-between items-start">
+                <h2 id="detail-name" class="text-xl font-extrabold text-gray-900">Nama Menu</h2>
+                <span id="detail-price" class="text-lg font-extrabold text-orange-600">Rp0</span>
+            </div>
+            <p id="detail-desc" class="text-xs text-gray-500 mt-2 leading-relaxed">Deskripsi lengkap menu.</p>
+
+            <hr class="my-4 border-gray-100">
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Catatan untuk Penjual <span class="text-gray-400 font-normal">(Opsional)</span></label>
+                    <input type="text" id="detail-note" placeholder="Contoh: Tidak pedas, saus dipisah, tanpa daun bawang..." class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500">
+                </div>
+
+                <div class="flex justify-between items-center bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+                    <span class="text-sm font-bold text-gray-800">Jumlah Pesanan</span>
+                    <div class="flex items-center gap-3">
+                        <button onclick="changeDetailQty(-1)" class="w-8 h-8 rounded-lg bg-white border border-gray-300 font-bold text-gray-700 flex items-center justify-center">-</button>
+                        <span id="detail-qty" class="font-extrabold text-base w-5 text-center">1</span>
+                        <button onclick="changeDetailQty(1)" class="w-8 h-8 rounded-lg bg-orange-600 text-white font-bold flex items-center justify-center">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-0 w-full max-w-[420px] p-4 bg-white border-t border-gray-100">
+            <button onclick="addDetailToCart()" class="w-full bg-orange-600 text-white font-bold py-3.5 rounded-xl text-sm shadow-md hover:bg-orange-700">
+                Tambah ke Keranjang - <span id="detail-btn-total">Rp0</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- LAYAR 5: KERANJANG & PILIHAN PENERIMAAN    -->
+    <!-- ========================================== -->
+    <section id="screen-5" class="screen pb-28">
+        <div class="p-4 border-b border-gray-100 flex items-center gap-3 bg-white sticky top-0 z-10">
+            <button onclick="goToScreen(3)" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </button>
+            <div>
+                <h2 class="font-extrabold text-base text-gray-900">Keranjang Pesanan</h2>
+                <p id="cart-umkm-name" class="text-xs text-gray-500">Nama UMKM</p>
+            </div>
+        </div>
+
+        <div class="p-4 space-y-5 flex-1">
+            <div>
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">Menu Dipilih</h3>
+                <div id="cart-items-container" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-orange-50/60 p-4 rounded-2xl border border-orange-100">
+                <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wider mb-3">Cara Menerima Pesanan</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200 cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <input type="radio" name="delivery_method" value="Ambil Sendiri di Tempat" checked onchange="toggleDeliveryFields()" class="accent-orange-600 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">Ambil Sendiri di Tempat</p>
+                                <p class="text-[11px] text-gray-500">Cek titik lokasi UMKM lewat Google Maps</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-green-600">Gratis</span>
+                    </label>
+
+                    <label class="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200 cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <input type="radio" name="delivery_method" value="Diantar Penjual" onchange="toggleDeliveryFields()" class="accent-orange-600 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">Diantar Penjual</p>
+                                <p class="text-[11px] text-gray-500">Diantar langsung ke kos/area sekitar</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-gray-700">Rp2.000</span>
+                    </label>
+
+                    <label class="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200 cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <input type="radio" name="delivery_method" value="Pre-Order (Jadwalkan Jam)" onchange="toggleDeliveryFields()" class="accent-orange-600 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">Pre-Order</p>
+                                <p class="text-[11px] text-gray-500">Pesan lebih dulu & pilih jam ambil</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-green-600">Gratis</span>
+                    </label>
+                </div>
+
+                <div id="pickup-location-hint" class="mt-3 bg-white p-2.5 rounded-xl border border-gray-200 flex justify-between items-center">
+                    <div class="text-[11px] text-gray-600 pr-2">
+                        <span class="font-bold text-gray-800 block">Titik Ambil:</span>
+                        <span id="cart-pickup-address">Alamat UMKM</span>
+                    </div>
+                    <a id="cart-pickup-map-btn" href="#" target="_blank" rel="noopener" class="shrink-0 text-[11px] text-blue-600 font-bold bg-blue-50 px-2.5 py-1.5 rounded-lg">
+                        <i class="fa-solid fa-location-dot"></i> Rute Maps
+                    </a>
+                </div>
+
+                <div id="delivery-address-box" class="hidden mt-3">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Alamat Kos / Patokan Antar</label>
+                    <input type="text" id="delivery-address" placeholder="Contoh: Kos Putri Melati Kamar 4, Jl. Kampus..." class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2 text-xs">
+                </div>
+
+                <div id="preorder-time-box" class="hidden mt-3">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Pilih Jam Pengambilan</label>
+                    <input type="time" id="preorder-time" value="12:30" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2 text-xs">
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-0 w-full max-w-[420px] bg-white border-t border-gray-200 p-4 z-20">
+            <div class="flex justify-between items-center mb-2.5">
+                <span class="text-xs text-gray-500">Total Pembayaran</span>
+                <span id="cart-total-price" class="text-lg font-extrabold text-orange-600">Rp0</span>
+            </div>
+            <button onclick="proceedToCheckout()" class="w-full bg-orange-600 text-white font-bold py-3 rounded-xl text-sm shadow">
+                Lanjut ke Pembayaran
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- LAYAR 6: KONFIRMASI & BAYAR                -->
+    <!-- ========================================== -->
+    <section id="screen-6" class="screen pb-28">
+        <div class="p-4 border-b border-gray-100 flex items-center gap-3 bg-white sticky top-0 z-10">
+            <button onclick="goToScreen(5)" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </button>
+            <h2 class="font-extrabold text-base text-gray-900">Konfirmasi & Bayar</h2>
+        </div>
+
+        <div class="p-4 space-y-4 flex-1">
+            <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-2.5">
+                <h3 class="text-xs font-bold text-gray-700 uppercase">Info Pemesan</h3>
+                <input type="text" id="buyer-name" placeholder="Nama Pemesan (misal: Husnah / Nizam)" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-gray-200">
+                <h3 class="text-xs font-bold text-gray-700 uppercase mb-2">Ringkasan Pesanan</h3>
+                <div id="checkout-summary-list" class="text-xs text-gray-600 space-y-1.5 border-b border-gray-100 pb-2.5 mb-2.5"></div>
+                <div class="flex justify-between text-xs text-gray-500 mb-1">
+                    <span>Metode Penerimaan</span>
+                    <span id="checkout-method-text" class="font-semibold text-gray-800">-</span>
+                </div>
+                <div class="flex justify-between text-sm font-extrabold text-gray-900 mt-2 pt-2 border-t border-dashed">
+                    <span>Total Tagihan</span>
+                    <span id="checkout-final-total" class="text-orange-600">Rp0</span>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-xs font-bold text-gray-700 uppercase mb-2.5">Pilih Metode Pembayaran</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center justify-between p-3.5 border border-gray-200 rounded-xl cursor-pointer hover:border-orange-500">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="payment_method" value="QRIS" checked onchange="toggleQrisBox()" class="accent-orange-600 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">QRIS (Semua E-Wallet / M-Banking)</p>
+                                <p class="text-[11px] text-gray-500">Praktis tanpa uang kembalian</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-qrcode text-orange-600 text-lg"></i>
+                    </label>
+
+                    <label class="flex items-center justify-between p-3.5 border border-gray-200 rounded-xl cursor-pointer hover:border-orange-500">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="payment_method" value="Transfer Bank" onchange="toggleQrisBox()" class="accent-orange-600 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">Transfer Bank</p>
+                                <p class="text-[11px] text-gray-500">BSI / BRI / Mandiri UMKM</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-building-columns text-blue-600 text-base"></i>
+                    </label>
+
+                    <label class="flex items-center justify-between p-3.5 border border-gray-200 rounded-xl cursor-pointer hover:border-orange-500">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="payment_method" value="Bayar di Tempat (Tunai)" onchange="toggleQrisBox()" class="accent-orange-600 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">Bayar di Tempat</p>
+                                <p class="text-[11px] text-gray-500">Bayar tunai saat ambil / diantar</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-money-bill-wave text-green-600 text-base"></i>
+                    </label>
+                </div>
+
+                <div id="qris-payment-box" class="mt-3 p-4 bg-orange-50/70 border border-orange-200 rounded-2xl text-center">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-extrabold tracking-wider uppercase bg-red-600 text-white px-2 py-0.5 rounded">QRIS</span>
+                        <span id="qris-merchant-name" class="text-[11px] font-bold text-gray-800 truncate max-w-[190px]">Nama UMKM</span>
+                    </div>
+                    <p class="text-[11px] text-gray-600 mb-2.5">Scan kode QRIS di bawah menggunakan aplikasi pembayaranmu:</p>
+                    <div class="bg-white p-3 rounded-xl border border-orange-200 inline-block shadow-sm">
+                        <img id="qris-barcode-img" src="" alt="Barcode QRIS UMKM" class="w-40 h-40 mx-auto object-contain">
+                        <p id="qris-nmid-text" class="text-[10px] font-mono text-gray-500 mt-1.5">NMID: ID1026000000001</p>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-center gap-1.5 text-xs font-extrabold text-orange-700">
+                        <span>Nominal Tagihan:</span>
+                        <span id="qris-amount-text">Rp0</span>
+                    </div>
+                    <p class="text-[10px] text-gray-500 mt-1">Pastikan nominal sesuai sebelum menekan <b>Pesan Sekarang</b>.</p>
+                </div>
+
+                <div id="transfer-payment-box" class="hidden mt-3 p-4 bg-blue-50/80 border border-blue-200 rounded-2xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-blue-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-building-columns text-blue-600"></i> Rekening Tujuan Penjual
+                        </span>
+                        <span id="tf-bank-badge" class="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-md">BSI</span>
+                    </div>
+
+                    <div class="bg-white border border-blue-200 rounded-xl p-3 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-[10px] text-gray-400 font-semibold uppercase">Bank Penjual</p>
+                                <p id="tf-bank-name" class="text-xs font-bold text-gray-800">Bank Syariah Indonesia (BSI)</p>
+                            </div>
+                            <span class="text-[10px] font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded">Terverifikasi</span>
+                        </div>
+
+                        <div class="pt-1.5 border-t border-gray-100 flex justify-between items-center gap-2">
+                            <div>
+                                <p class="text-[10px] text-gray-400 font-semibold uppercase">Nomor Rekening</p>
+                                <p id="tf-account-number" class="text-sm font-extrabold font-mono text-blue-900 tracking-wide">7182930412</p>
+                            </div>
+                            <button type="button" onclick="copySellerAccount()" id="btn-copy-rek" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm">
+                                <i class="fa-regular fa-copy"></i> <span id="copy-rek-label">Salin</span>
+                            </button>
+                        </div>
+
+                        <div class="pt-1.5 border-t border-gray-100 flex justify-between items-center">
+                            <div>
+                                <p class="text-[10px] text-gray-400 font-semibold uppercase">Atas Nama</p>
+                                <p id="tf-account-holder" class="text-xs font-bold text-gray-800">Nama Pemilik UMKM</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] text-gray-400 font-semibold uppercase">Total Transfer</p>
+                                <p id="tf-amount-text" class="text-xs font-extrabold text-orange-600">Rp0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-blue-700 mt-2">Silakan transfer sesuai nominal lalu tekan <b>Pesan Sekarang</b> untuk mencatat pesanan.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-0 w-full max-w-[420px] bg-white border-t border-gray-200 p-4 z-20">
+            <button onclick="submitOrder()" class="w-full bg-orange-600 text-white font-bold py-3.5 rounded-xl text-sm shadow-md">
+                Pesan Sekarang
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- LAYAR 7: STATUS PESANAN + RUTE GOOGLE MAPS -->
+    <!-- ========================================== -->
+    <section id="screen-7" class="screen pb-8">
+        <div class="bg-green-600 text-white p-5 rounded-b-3xl text-center">
+            <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                <i class="fa-solid fa-check text-xl"></i>
+            </div>
+            <p class="text-xs text-green-100">Kode Pesanan Anda</p>
+            <h2 id="order-code" class="text-2xl font-extrabold tracking-wide mt-0.5">#LF-2026</h2>
+            <div class="mt-2 inline-block bg-green-700/80 px-3 py-1 rounded-full text-xs font-semibold">
+                Perkiraan siap: <span id="order-eta">10 - 15 menit</span>
+            </div>
+        </div>
+
+        <div class="p-4 space-y-4 flex-1">
+            <div class="bg-white p-4 rounded-2xl border border-gray-200">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-xs font-bold text-gray-800 uppercase">Tahapan Pesanan</h3>
+                    <button onclick="advanceOrderStage()" class="text-[11px] bg-orange-100 text-orange-700 font-bold px-2.5 py-1 rounded-lg">
+                        Simulasi Update Status &raquo;
+                    </button>
+                </div>
+
+                <div class="space-y-3" id="order-stages">
+                    <div class="flex items-center gap-3" id="stage-1">
+                        <div class="w-6 h-6 rounded-full bg-green-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-900">1. Pesanan Diterima</p>
+                            <p class="text-[11px] text-gray-500">Pesanan masuk ke sistem penjual tanpa antre chat</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 opacity-40" id="stage-2">
+                        <div class="w-6 h-6 rounded-full bg-gray-300 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-fire-burner"></i></div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-900">2. Sedang Diproses</p>
+                            <p class="text-[11px] text-gray-500">Penjual sedang menyiapkan makananmu</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 opacity-40" id="stage-3">
+                        <div class="w-6 h-6 rounded-full bg-gray-300 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-bag-shopping"></i></div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-900">3. Siap Diambil / Diantar</p>
+                            <p class="text-[11px] text-gray-500">Pesanan sudah siap sesuai metode pilihanmu</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 opacity-40" id="stage-4">
+                        <div class="w-6 h-6 rounded-full bg-gray-300 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-face-smile"></i></div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-900">4. Selesai</p>
+                            <p class="text-[11px] text-gray-500">Terima kasih telah mendukung UMKM lokal!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200 text-xs space-y-1.5">
+                <div class="flex justify-between items-center">
+                    <p class="font-bold text-gray-800" id="receipt-umkm">Nama UMKM</p>
+                    <a id="receipt-gmaps-btn" href="#" target="_blank" rel="noopener" class="text-[11px] text-blue-600 font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-location-dot"></i> Rute Maps
+                    </a>
+                </div>
+                <p id="receipt-umkm-address" class="text-[11px] text-gray-500"></p>
+                <div id="receipt-items" class="text-gray-600 space-y-1 pt-1"></div>
+                <div class="pt-2 border-t border-gray-200 flex justify-between font-bold text-gray-900">
+                    <span id="receipt-pay-method">QRIS</span>
+                    <span id="receipt-total" class="text-orange-600">Rp0</span>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <button onclick="contactSellerWA()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-brands fa-whatsapp text-base"></i> Hubungi Penjual (Kirim Rincian via WA)
+                </button>
+                <button onclick="resetAndGoHome()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3 rounded-xl text-xs">
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    const FALLBACK_IMAGES = {
+        Makanan: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80",
+        Minuman: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80",
+        Cemilan: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80"
+    };
+
+    function getFallbackImage(category) {
+        return FALLBACK_IMAGES[category] || FALLBACK_IMAGES.Makanan;
+    }
+
+    function handleImageError(imgEl, category) {
+        if (!imgEl) return;
+        const fallback = getFallbackImage(category);
+        if (imgEl.dataset.fallbackApplied === "1") return;
+        imgEl.dataset.fallbackApplied = "1";
+        imgEl.src = fallback;
+    }
+
+    const DEFAULT_LOCATION = { lat: 5.2015, lng: 97.0632 };
+    let userLocation = { lat: DEFAULT_LOCATION.lat, lng: DEFAULT_LOCATION.lng, isReal: false };
+    let locationMessage = "";
+
+    const umkmData = [
+        {
+            id: 1,
+            name: "Warung Ayam Geprek Barokah",
+            category: "Makanan",
+            type: "Warung Makan • Spesialis Geprek",
+            hours: "10:00 - 22:00",
+            isOpen: true,
+            realLocation: true,
+            distance: "150m",
+            isNear: true,
+            priceRange: "Rp4.000 - Rp15.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Kampus Bukit Indah No. 12, Blang Pulo, Lhokseumawe (5.217011, 97.059451)",
+            lat: 5.217011,
+            lng: 97.059451,
+            cover: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 101, name: "Paket Geprek Hemat + Nasi", category: "Makanan", price: 12000, desc: "Ayam crispy digeprek sambal bawang segar + nasi putih hangat + lalapan.", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80" },
+                { id: 102, name: "Ayam Geprek Sambal Matah", category: "Makanan", price: 15000, desc: "Ayam geprek renyah dengan siraman sambal matah khas daun jeruk.", img: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=400&q=80" },
+                { id: 103, name: "Es Teh Manis Jumbo", category: "Minuman", price: 4000, desc: "Teh melati seduh segar ukuran gelas besar.", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80" },
+                { id: 104, name: "Tempe Mendoan Krispi (3 pcs)", category: "Cemilan", price: 5000, desc: "Tempe goreng tepung hangat lengkap dengan cabai rawit.", img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 2,
+            name: "Seblak & Mie Nyemek Teh Sari",
+            category: "Makanan",
+            type: "Kedai Jajanan • Pedas Gurih",
+            hours: "11:00 - 21:30",
+            isOpen: true,
+            realLocation: false,
+            distance: "250m",
+            isNear: true,
+            priceRange: "Rp5.000 - Rp12.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Lorong Kos Melati, Padang Sakti, Kec. Muara Satu, Lhokseumawe",
+            lat: 5.2041,
+            lng: 97.0608,
+            cover: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 201, name: "Seblak Komplit Mahasiswa", category: "Makanan", price: 12000, desc: "Kerupuk, makaroni, sosis, bakso, telur, dan sawi dengan kuah kencur gurih.", img: "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=400&q=80" },
+                { id: 202, name: "Mie Nyemek Telur", category: "Makanan", price: 10000, desc: "Mie rebus bumbu medok kental dengan telur orak-arik dan sayuran.", img: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=400&q=80" },
+                { id: 203, name: "Es Nutrisari Jeruk Peras", category: "Minuman", price: 5000, desc: "Minuman dingin penyegar setelah makan pedas.", img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 3,
+            name: "Cafe Pulo Indah",
+            category: "Minuman",
+            type: "Cafe & Resto • Kopi, Teh & Makanan",
+            hours: "09:00 - 23:30",
+            isOpen: true,
+            realLocation: true,
+            distance: "300m",
+            isNear: true,
+            priceRange: "Rp5.000 - Rp20.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Medan - Banda Aceh, Lhokseumawe (5.207909, 97.069589)",
+            lat: 5.207909,
+            lng: 97.069589,
+            cover: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 301, name: "Matcha Latte", category: "Minuman", price: 15000, desc: "Perpaduan bubuk matcha lembut dengan susu segar yang creamy.", img: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=400&q=80" },
+                { id: 302, name: "Kopi Lemon", category: "Minuman", price: 12000, desc: "Espresso dingin dengan perasan lemon segar yang menyegarkan.", img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=400&q=80" },
+                { id: 303, name: "Kopi Apel", category: "Minuman", price: 14000, desc: "Racikan kopi ringan berpadu manis segar sari apel pilihan.", img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&q=80" },
+                { id: 304, name: "Sanger Dingin", category: "Minuman", price: 10000, desc: "Kopi saring khas Aceh dengan susu kental manis seimbang disajikan dingin.", img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80" },
+                { id: 305, name: "Squash Bervariasi (Melon / Leci / Lemon)", category: "Minuman", price: 10000, desc: "Minuman soda buah dingin aneka varian rasa segar.", img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=400&q=80" },
+                { id: 306, name: "Minuman Sachet (Milo / Nutrisari / Good Day)", category: "Minuman", price: 6000, desc: "Aneka minuman sachet seduh dingin atau panas sesuai selera.", img: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=400&q=80" },
+                { id: 307, name: "Aneka Tea (Thai Tea / Lemon Tea / Lychee Tea)", category: "Minuman", price: 10000, desc: "Pilihan minuman teh aromatik manis segar disajikan dingin.", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80" },
+                { id: 308, name: "Ayam Geprek + Nasi", category: "Makanan", price: 18000, desc: "Ayam krispi geprek sambal bawang pedas gurih dengan nasi hangat.", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80" },
+                { id: 309, name: "Ifumie Seafood / Ayam", category: "Makanan", price: 20000, desc: "Mie goreng kering garing siram kuah kental sayuran dan topping pilihan.", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400&q=80" },
+                { id: 310, name: "Mie Tiaw Goreng / Basah", category: "Makanan", price: 16000, desc: "Kwetiau masak bumbu rempah gurih dengan telur dan sayuran segar.", img: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 4,
+            name: "Martabak & Terang Bulan Malam",
+            category: "Cemilan",
+            type: "Gerobak Kuliner • Camilan Malam",
+            hours: "17:00 - 23:30",
+            isOpen: false,
+            realLocation: false,
+            distance: "650m",
+            isNear: false,
+            priceRange: "Rp15.000 - Rp16.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Medan - Banda Aceh, Simpang Elak, Lhokseumawe",
+            lat: 5.1980,
+            lng: 97.0685,
+            cover: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 401, name: "Terang Bulan Mini Cokelat Kacang", category: "Cemilan", price: 15000, desc: "Adonan lembut bersarang dengan topping cokelat dan kacang sangrai.", img: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=400&q=80" },
+                { id: 402, name: "Martabak Telur Mini", category: "Cemilan", price: 16000, desc: "Martabak gurih isi telur bebek, daun bawang, dan daging cincang.", img: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 5,
+            name: "Nasi Goreng & Mie Aceh Bang Adit",
+            category: "Makanan",
+            type: "Warung Aceh • Makan Malam",
+            hours: "16:00 - 23:30",
+            isOpen: true,
+            realLocation: false,
+            distance: "220m",
+            isNear: true,
+            priceRange: "Rp13.000 - Rp22.000",
+            isBudget: false,
+            phone: "6282183569136",
+            address: "Jl. Cunda Raya No. 28, Uteun Kot, Lhokseumawe",
+            lat: 5.1952,
+            lng: 97.1398,
+            cover: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 501, name: "Mie Aceh Goreng Telur", category: "Makanan", price: 15000, desc: "Mie tebal khas Aceh dengan rempah kari, sayuran, dan telur.", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400&q=80" },
+                { id: 502, name: "Nasi Goreng Kampung Spesial", category: "Makanan", price: 16000, desc: "Nasi goreng teri pedas dengan irisan cabai, telur mata sapi, dan kerupuk.", img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&q=80" },
+                { id: 503, name: "Teh Tarik Panas/Dingin", category: "Minuman", price: 7000, desc: "Teh susu berbusa lembut khas warung kopi Aceh.", img: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 6,
+            name: "Bakso Kang Bahar",
+            category: "Makanan",
+            type: "Kedai Bakso • Kuah Kaldu Gurih",
+            hours: "11:00 - 22:00",
+            isOpen: true,
+            realLocation: true,
+            distance: "340m",
+            isNear: true,
+            priceRange: "Rp12.000 - Rp20.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Lhokseumawe (5.220098, 97.049905)",
+            lat: 5.220098,
+            lng: 97.049905,
+            cover: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 601, name: "Bakso Biasa", category: "Makanan", price: 12000, desc: "Bakso daging sapi halus kenyal dengan mie, bihun, tahu, dan kuah kaldu hangat.", img: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&w=400&q=80" },
+                { id: 602, name: "Bakso Tetelan", category: "Makanan", price: 17000, desc: "Bakso komplit disajikan dengan limpahan tetelan sapi empuk dan kuah gurih.", img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=400&q=80" },
+                { id: 603, name: "Bakso Ayam Suwir Jumbo", category: "Makanan", price: 20000, desc: "Bakso ukuran jumbo berisi suwiran ayam berbumbu gurih pedas yang melimpah.", img: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=400&q=80" },
+                { id: 604, name: "Es Teh Manis", category: "Minuman", price: 5000, desc: "Es teh manis segar pendamping makan bakso.", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 7,
+            name: "Pecel Lele & Lalapan Mbak Rina",
+            category: "Makanan",
+            type: "Warung Tenda • Lauk & Lalapan",
+            hours: "15:00 - 23:00",
+            isOpen: true,
+            realLocation: false,
+            distance: "410m",
+            isNear: true,
+            priceRange: "Rp5.000 - Rp17.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Merdeka No. 91, Simpang Empat, Lhokseumawe",
+            lat: 5.1809,
+            lng: 97.1476,
+            cover: "https://images.unsplash.com/photo-1598514983318-2d64f8f4749c?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 701, name: "Paket Pecel Lele + Nasi", category: "Makanan", price: 14000, desc: "Lele goreng garing, sambal terasi tomat pedas, kol, timun, dan kemangi.", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80" },
+                { id: 702, name: "Nila Goreng Sambal Mangga", category: "Makanan", price: 17000, desc: "Ikan nila goreng renyah dengan sambal mangga muda segar.", img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=80" },
+                { id: 703, name: "Tahu & Tempe Goreng (4 pcs)", category: "Cemilan", price: 5000, desc: "Lauk pendamping hangat gurih.", img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 8,
+            name: "Jus Buah & Smoothies Segar Bunda",
+            category: "Minuman",
+            type: "Kedai Jus • Buah Asli",
+            hours: "09:30 - 20:30",
+            isOpen: true,
+            realLocation: false,
+            distance: "180m",
+            isNear: true,
+            priceRange: "Rp8.000 - Rp13.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Darussalam No. 7, Hagu Selatan, Lhokseumawe",
+            lat: 5.1822,
+            lng: 97.1431,
+            cover: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 801, name: "Jus Alpukat Cokelat", category: "Minuman", price: 12000, desc: "Alpukat matang kental diblender susu dan topping cokelat.", img: "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=400&q=80" },
+                { id: 802, name: "Jus Mangga Harumanis", category: "Minuman", price: 10000, desc: "Mangga segar manis tanpa pemanis buatan.", img: "https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=400&q=80" },
+                { id: 803, name: "Rujak Buah Potong", category: "Cemilan", price: 9000, desc: "Nanas, bengkuang, mangga, dan jambu dengan bumbu kacang pedas manis.", img: "https://images.unsplash.com/photo-1519996529931-28324d5a630e?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 9,
+            name: "Nasi Uduk & Lontong Sayur Mak Tun",
+            category: "Makanan",
+            type: "Sarapan & Siang • Rumahan",
+            hours: "06:30 - 13:30",
+            isOpen: true,
+            realLocation: false,
+            distance: "270m",
+            isNear: true,
+            priceRange: "Rp8.000 - Rp14.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Samudra Baru No. 19, Pusong Baru, Lhokseumawe",
+            lat: 5.1778,
+            lng: 97.1449,
+            cover: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 901, name: "Nasi Uduk Komplit", category: "Makanan", price: 12000, desc: "Nasi gurih santan dengan bihun goreng, telur balado, dan bawang goreng.", img: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=400&q=80" },
+                { id: 902, name: "Lontong Sayur Labu & Telur", category: "Makanan", price: 11000, desc: "Lontong lembut dengan kuah santan labu siam dan telur rebus.", img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=400&q=80" },
+                { id: 903, name: "Kopi Hitam Tubruk", category: "Minuman", price: 6000, desc: "Kopi hitam panas penyemangat pagi.", img: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 10,
+            name: "Dimsum & Siomay Kukus Kak Nisa",
+            category: "Cemilan",
+            type: "Kedai Kukusan • Camilan Sore",
+            hours: "13:00 - 22:00",
+            isOpen: true,
+            realLocation: false,
+            distance: "360m",
+            isNear: true,
+            priceRange: "Rp10.000 - Rp16.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Pase No. 55, Keude Aceh, Lhokseumawe",
+            lat: 5.1795,
+            lng: 97.1502,
+            cover: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1001, name: "Dimsum Ayam Topping Wortel (4 pcs)", category: "Cemilan", price: 14000, desc: "Dimsum ayam lembut hangat dengan saus chili oil pedas gurih.", img: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=400&q=80" },
+                { id: 1002, name: "Siomay Bandung Komplit", category: "Cemilan", price: 13000, desc: "Siomay ikan, kentang, tahu, dan kol siram bumbu kacang.", img: "https://images.unsplash.com/photo-1563245372-f21724e38c6d?auto=format&fit=crop&w=400&q=80" },
+                { id: 1003, name: "Es Lemon Tea", category: "Minuman", price: 7000, desc: "Teh dingin dengan perasan lemon segar.", img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 11,
+            name: "Rujak Cingur & Tahu Tek Mas Doni",
+            category: "Makanan",
+            type: "Kuliner Nusantara • Porsi Mengenyangkan",
+            hours: "11:30 - 21:00",
+            isOpen: false,
+            realLocation: false,
+            distance: "580m",
+            isNear: false,
+            priceRange: "Rp13.000 - Rp18.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Sukaramai No. 33, Hagu Barat Laut, Lhokseumawe",
+            lat: 5.1856,
+            lng: 97.1412,
+            cover: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1101, name: "Tahu Tek Lontong Telur", category: "Makanan", price: 14000, desc: "Tahu goreng telur, lontong, tauge, dan kerupuk dengan bumbu petis kacang.", img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=400&q=80" },
+                { id: 1102, name: "Rujak Sayur & Buah Bumbu Petis", category: "Makanan", price: 15000, desc: "Sayuran segar dan buah potong berpadu saus petis gurih manis.", img: "https://images.unsplash.com/photo-1519996529931-28324d5a630e?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 12,
+            name: "Roti Bakar & Susu Jahe Kampus",
+            category: "Cemilan",
+            type: "Kedai Malam • Teman Begadang",
+            hours: "16:30 - 00:00",
+            isOpen: true,
+            realLocation: false,
+            distance: "190m",
+            isNear: true,
+            priceRange: "Rp8.000 - Rp15.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Kampus Bukit Indah No. 29, Blang Pulo, Lhokseumawe",
+            lat: 5.2024,
+            lng: 97.0641,
+            cover: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1201, name: "Roti Bakar Cokelat Keju Susu", category: "Cemilan", price: 12000, desc: "Roti tebal panggang mentega dengan topping cokelat, keju parut, dan kental manis.", img: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&w=400&q=80" },
+                { id: 1202, name: "Susu Jahe Hangat", category: "Minuman", price: 8000, desc: "Susu hangat dengan jahe geprek alami untuk menghangatkan badan.", img: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 13,
+            name: "Sate Ayam & Lontong Pak Kumis",
+            category: "Makanan",
+            type: "Bakar-Bakaran • Gurih Kacang",
+            hours: "16:00 - 22:30",
+            isOpen: true,
+            realLocation: false,
+            distance: "470m",
+            isNear: true,
+            priceRange: "Rp15.000 - Rp20.000",
+            isBudget: false,
+            phone: "6282183569136",
+            address: "Jl. T. Chik Ditiro No. 18, Lancang Garam, Lhokseumawe",
+            lat: 5.1763,
+            lng: 97.1488,
+            cover: "https://images.unsplash.com/photo-1529563021893-cc83c992d75d?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1301, name: "Sate Ayam 10 Tusuk + Lontong", category: "Makanan", price: 18000, desc: "10 tusuk sate ayam bakar empuk dengan bumbu kacang halus dan kecap manis.", img: "https://images.unsplash.com/photo-1529563021893-cc83c992d75d?auto=format&fit=crop&w=400&q=80" },
+                { id: 1302, name: "Sate Ayam 5 Tusuk", category: "Cemilan", price: 10000, desc: "Porsi ringan 5 tusuk sate ayam hangat lengkap dengan sambal kacang.", img: "https://images.unsplash.com/photo-1529563021893-cc83c992d75d?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 14,
+            name: "Es Boba & Thai Tea Mbak Lia",
+            category: "Minuman",
+            type: "Kedai Minuman Kekinian • Segar",
+            hours: "10:00 - 21:30",
+            isOpen: true,
+            realLocation: false,
+            distance: "290m",
+            isNear: true,
+            priceRange: "Rp8.000 - Rp12.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Elak No. 8, Batuphat Barat, Lhokseumawe",
+            lat: 5.2051,
+            lng: 97.0592,
+            cover: "https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1401, name: "Es Thai Tea Brown Sugar", category: "Minuman", price: 10000, desc: "Thai tea aromatik dingin dengan gula aren dan jelly kenyal.", img: "https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=400&q=80" },
+                { id: 1402, name: "Es Matcha Susu", category: "Minuman", price: 11000, desc: "Bubuk matcha hijau segar dipadukan dengan susu dingin.", img: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 15,
+            name: "Warung Nasi Campur & Ayam Penyet",
+            category: "Makanan",
+            type: "Warung Makan • Lauk Lengkap",
+            hours: "09:00 - 21:00",
+            isOpen: true,
+            realLocation: false,
+            distance: "380m",
+            isNear: true,
+            priceRange: "Rp13.000 - Rp19.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Malikussaleh No. 14, Cot Tengku Nie, Lhokseumawe",
+            lat: 5.1998,
+            lng: 97.0654,
+            cover: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1501, name: "Ayam Penyet Sambal Terasi", category: "Makanan", price: 16000, desc: "Ayam ungkep goreng empuk dipenyet bersama sambal terasi pedas dan nasi.", img: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=400&q=80" },
+                { id: 1502, name: "Nasi Campur Telur & Sayur", category: "Makanan", price: 13000, desc: "Pilihan lauk rumahan praktis dan mengenyangkan.", img: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 16,
+            name: "Bakso Krispi",
+            category: "Cemilan",
+            type: "Jajanan Bakso • Renyah & Gurih",
+            hours: "12:00 - 21:30",
+            isOpen: true,
+            realLocation: true,
+            distance: "240m",
+            isNear: true,
+            priceRange: "Rp10.000 - Rp15.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Lhokseumawe (5.207517, 97.067655)",
+            lat: 5.207517,
+            lng: 97.067655,
+            cover: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1601, name: "Bakso Krispi Original", category: "Cemilan", price: 10000, desc: "Bakso goreng renyah di luar lembut di dalam, lengkap dengan saus sambal.", img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80" },
+                { id: 1602, name: "Bakso Krispi Balado / Pedas", category: "Cemilan", price: 12000, desc: "Bakso krispi dengan taburan bumbu balado pedas gurih.", img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=400&q=80" },
+                { id: 1603, name: "Bakso Krispi Porsi Jumbo", category: "Cemilan", price: 15000, desc: "Porsi besar bakso krispi cocok untuk cemilan ramai-ramai.", img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 17,
+            name: "Bubur Ayam & Ketan Mangga Bang Roni",
+            category: "Makanan",
+            type: "Sarapan & Sore • Hangat",
+            hours: "07:00 - 11:30",
+            isOpen: false,
+            realLocation: false,
+            distance: "720m",
+            isNear: false,
+            priceRange: "Rp10.000 - Rp14.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Iskandar Muda No. 62, Banda Sakti, Lhokseumawe",
+            lat: 5.1831,
+            lng: 97.1489,
+            cover: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1701, name: "Bubur Ayam Komplit Cakwe", category: "Makanan", price: 12000, desc: "Bubur nasi gurih dengan suwiran ayam, cakwe, kacang kedelai, dan kerupuk.", img: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=400&q=80" },
+                { id: 1702, name: "Ketan Mangga Santan", category: "Cemilan", price: 13000, desc: "Ketan pulen siram kuah santan gurih dengan potongan mangga manis.", img: "https://images.unsplash.com/photo-1519996529931-28324d5a630e?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 18,
+            name: "Kopi Sanger & Mie TirTir Dapur Rumoh",
+            category: "Minuman",
+            type: "Kopi Khas Aceh • Santai",
+            hours: "08:00 - 23:00",
+            isOpen: true,
+            realLocation: false,
+            distance: "310m",
+            isNear: true,
+            priceRange: "Rp8.000 - Rp14.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Panglateh No. 21, Simpang Empat, Lhokseumawe",
+            lat: 5.1789,
+            lng: 97.1463,
+            cover: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1801, name: "Kopi Sanger Panas/Dingin", category: "Minuman", price: 9000, desc: "Kopi saring khas Aceh dengan susu kental manis seimbang.", img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&q=80" },
+                { id: 1802, name: "Pulut Panggang Kelapa Pedas", category: "Cemilan", price: 8000, desc: "Ketan bakar isi kelapa parut berbumbu gurih pedas.", img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 19,
+            name: "Bakmi & Kwitiaw Goreng Pak Salim",
+            category: "Makanan",
+            type: "Olahan Mie • Porsi Pas",
+            hours: "12:00 - 22:00",
+            isOpen: true,
+            realLocation: false,
+            distance: "530m",
+            isNear: false,
+            priceRange: "Rp13.000 - Rp17.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Sukaramai No. 77, Hagu Selatan, Lhokseumawe",
+            lat: 5.1815,
+            lng: 97.1422,
+            cover: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 1901, name: "Kwetiau Goreng Telur & Sayur", category: "Makanan", price: 14000, desc: "Kwetiau pipih kenyal dimasak kecap manis gurih dengan telur dan sawi.", img: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=400&q=80" },
+                { id: 1902, name: "Bakmi Kuah Ayam", category: "Makanan", price: 13000, desc: "Bakmi kuah kaldu gurih hangat dengan topping ayam dan daun bawang.", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 20,
+            name: "Es Campur & Sop Buah Segar Nabila",
+            category: "Minuman",
+            type: "Dessert & Minuman • Penyegar",
+            hours: "11:00 - 21:00",
+            isOpen: true,
+            realLocation: false,
+            distance: "260m",
+            isNear: true,
+            priceRange: "Rp10.000 - Rp14.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Jl. Kampus Bukit Indah No. 41, Blang Pulo, Lhokseumawe",
+            lat: 5.2030,
+            lng: 97.0625,
+            cover: "https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 2001, name: "Sop Buah Susu Keju", category: "Minuman", price: 13000, desc: "Aneka buah segar dengan kuah susu dingin dan parutan keju.", img: "https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=400&q=80" },
+                { id: 2002, name: "Es Campur Kacang Merah", category: "Minuman", price: 11000, desc: "Cincau, kolang-kaling, kacang merah, sirup merah, dan es serut.", img: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 21,
+            name: "Geprek D'Brunei",
+            category: "Makanan",
+            type: "Geprek • Makanan",
+            hours: "10:00 - 22:00",
+            isOpen: true,
+            realLocation: true,
+            distance: "450m",
+            isNear: true,
+            priceRange: "Rp4.000 - Rp20.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Lhokseumawe (5.210342, 97.072142)",
+            lat: 5.210342,
+            lng: 97.072142,
+            cover: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 2101, name: "Ayam Geprek Original + Nasi", category: "Makanan", price: 14000, desc: "Ayam krispi geprek sambal bawang pedas gurih dengan nasi hangat dan lalapan.", img: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=400&q=80" },
+                { id: 2102, name: "Ayam Geprek Keju Lumer", category: "Makanan", price: 19000, desc: "Ayam geprek renyah dengan lelehan keju gurih dan sambal rawit segar.", img: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=400&q=80" },
+                { id: 2103, name: "Tahu Tempe Geprek", category: "Makanan", price: 10000, desc: "Tahu dan tempe goreng geprek bumbu pedas gurih dengan nasi hangat.", img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80" },
+                { id: 2104, name: "Es Teh Manis", category: "Minuman", price: 4000, desc: "Teh manis dingin penyegar pendamping ayam geprek.", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80" }
+            ]
+        },
+        {
+            id: 22,
+            name: "Geprek Surabaya",
+            category: "Makanan",
+            type: "Geprek • Makanan",
+            hours: "10:00 - 22:00",
+            isOpen: true,
+            realLocation: true,
+            distance: "500m",
+            isNear: false,
+            priceRange: "Rp4.000 - Rp20.000",
+            isBudget: true,
+            phone: "6282183569136",
+            address: "Lhokseumawe (5.210034, 97.072936)",
+            lat: 5.210034,
+            lng: 97.072936,
+            cover: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80",
+            menus: [
+                { id: 2201, name: "Geprek Sambal Korek + Nasi", category: "Makanan", price: 15000, desc: "Ayam goreng tepung geprek sambal korek pedas nampol dengan nasi putih.", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80" },
+                { id: 2202, name: "Geprek Jumbo Komplit", category: "Makanan", price: 20000, desc: "Potongan ayam geprek jumbo lengkap dengan nasi, tahu, tempe, dan lalapan.", img: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=400&q=80" },
+                { id: 2203, name: "Geprek Kulit Krispi", category: "Makanan", price: 13000, desc: "Kulit ayam krispi geprek sambal bawang gurih pedas.", img: "https://images.unsplash.com/photo-1598514983318-2d64f8f4749c?auto=format&fit=crop&w=400&q=80" },
+                { id: 2204, name: "Es Teh Manis", category: "Minuman", price: 4000, desc: "Teh manis dingin segar untuk menyeimbangkan pedas.", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80" }
+            ]
+        }
+    ];
+
+    let currentScreen = 1;
+    let currentHomeCategory = 'Semua';
+    let selectedUmkm = null;
+    let selectedMenu = null;
+    let detailQty = 1;
+    let cart = JSON.parse(localStorage.getItem('lokafood_cart') || '[]');
+    let activeOrder = JSON.parse(localStorage.getItem('lokafood_active_order') || 'null');
+    let currentStage = parseInt(localStorage.getItem('lokafood_order_stage') || '1', 10);
+    let searchFilters = { budget: false, open: false, near: false };
+
+    const screenTitles = {
+        1: "Layar 1/7: Beranda (22 UMKM)",
+        2: "Layar 2/7: Cari & Filter",
+        3: "Layar 3/7: Halaman UMKM",
+        4: "Layar 4/7: Detail Menu",
+        5: "Layar 5/7: Keranjang",
+        6: "Layar 6/7: Konfirmasi & Bayar",
+        7: "Layar 7/7: Status Pesanan"
+    };
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+        const R = 6371000;
+        const toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
+
+    function formatDistanceMeters(meters) {
+        if (meters < 1000) {
+            return `${Math.round(meters)} m`;
+        }
+        const km = (meters / 1000).toFixed(1).replace('.', ',');
+        return `${km} km`;
+    }
+
+    function parseManualDistanceMeters(distStr) {
+        if (!distStr) return Infinity;
+        const s = String(distStr).toLowerCase().replace(',', '.').trim();
+        const num = parseFloat(s);
+        if (Number.isNaN(num)) return Infinity;
+        if (s.includes('km')) return num * 1000;
+        return num;
+    }
+
+    function getUmkmDistanceInfo(umkm) {
+        if (umkm.realLocation) {
+            const meters = haversineMeters(userLocation.lat, userLocation.lng, umkm.lat, umkm.lng);
+            return {
+                label: formatDistanceMeters(meters),
+                meters: meters,
+                isNear: meters < 500,
+                isReal: true
+            };
+        }
+        return {
+            label: umkm.distance,
+            meters: parseManualDistanceMeters(umkm.distance),
+            isNear: Boolean(umkm.isNear),
+            isReal: false
+        };
+    }
+
+    function updateAreaMapCenter() {
+        const iframe = document.getElementById('area-google-map');
+        if (iframe) {
+            iframe.src = `https://maps.google.com/maps?q=${userLocation.lat},${userLocation.lng}&hl=id&z=15&output=embed`;
+        }
+    }
+
+    function updateLocationStatusUI() {
+        const el = document.getElementById('location-status-text');
+        if (el) {
+            el.innerText = locationMessage || "";
+        }
+    }
+
+    function requestUserLocation() {
+        if (!navigator.geolocation) {
+            userLocation = { lat: DEFAULT_LOCATION.lat, lng: DEFAULT_LOCATION.lng, isReal: false };
+            locationMessage = "Izin lokasi tidak aktif, memakai titik awal.";
+            updateLocationStatusUI();
+            updateAreaMapCenter();
+            renderHomeUmkm(currentHomeCategory);
+            if (currentScreen === 2) runSearchAndFilter();
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                userLocation = {
+                    lat: pos.coords.latitude,
+                    lng: pos.coords.longitude,
+                    isReal: true
+                };
+                locationMessage = "";
+                updateLocationStatusUI();
+                updateAreaMapCenter();
+                renderHomeUmkm(currentHomeCategory);
+                if (currentScreen === 2) runSearchAndFilter();
+            },
+            () => {
+                userLocation = { lat: DEFAULT_LOCATION.lat, lng: DEFAULT_LOCATION.lng, isReal: false };
+                locationMessage = "Izin lokasi tidak aktif, memakai titik awal.";
+                updateLocationStatusUI();
+                updateAreaMapCenter();
+                renderHomeUmkm(currentHomeCategory);
+                if (currentScreen === 2) runSearchAndFilter();
+            },
+            { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+        );
+    }
+
+    function saveState() {
+        localStorage.setItem('lokafood_cart', JSON.stringify(cart));
+        localStorage.setItem('lokafood_active_order', JSON.stringify(activeOrder));
+        localStorage.setItem('lokafood_order_stage', String(currentStage));
+    }
+
+    function formatRp(num) {
+        return "Rp" + num.toLocaleString("id-ID");
+    }
+
+    function getGoogleMapsEmbedUrl(umkm) {
+        return `https://maps.google.com/maps?q=${umkm.lat},${umkm.lng}&hl=id&z=16&output=embed`;
+    }
+
+    function getGoogleMapsDirectUrl(umkm) {
+        return `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${umkm.lat},${umkm.lng}`;
+    }
+
+    function goToScreen(num) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-' + num).classList.add('active');
+        currentScreen = num;
+        document.getElementById('screen-indicator').innerText = screenTitles[num];
+        window.scrollTo(0, 0);
+
+        if (num === 2) {
+            updateAreaMapCenter();
+            document.getElementById('search-input').focus();
+            runSearchAndFilter();
+        }
+        if (num === 5) renderCartScreen();
+        if (num === 6) renderCheckoutScreen();
+    }
+
+    function renderHomeUmkm(category = 'Semua') {
+        currentHomeCategory = category;
+        const container = document.getElementById('umkm-list');
+        const filtered = category === 'Semua' ? umkmData : umkmData.filter(u => u.category === category);
+        document.getElementById('umkm-count').innerText = `${filtered.length} UMKM tersedia`;
+
+        container.innerHTML = filtered.map(u => {
+            const distInfo = getUmkmDistanceInfo(u);
+            return `
+            <div onclick="openUmkm(${u.id})" class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:border-orange-400 transition cursor-pointer flex">
+                <img src="${u.cover}" alt="${u.name}" onerror="handleImageError(this, '${u.category}')" class="w-28 h-32 object-cover">
+                <div class="p-3 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded ${u.isOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}">
+                                ${u.isOpen ? 'Buka' : 'Tutup'}
+                            </span>
+                            <span class="text-[11px] text-blue-600 font-semibold"><i class="fa-solid fa-location-dot"></i> ${distInfo.label}</span>
+                        </div>
+                        <h3 class="font-bold text-sm text-gray-900 mt-1 line-clamp-1">${u.name}</h3>
+                        <p class="text-[11px] text-gray-500">${u.type}</p>
+                        <p class="text-[10px] text-gray-400 line-clamp-1 mt-0.5"><i class="fa-solid fa-map-pin"></i> ${u.address}</p>
+                    </div>
+                    <div class="flex justify-between items-center mt-2 pt-1.5 border-t border-gray-100">
+                        <span class="text-[11px] text-gray-500"><i class="fa-regular fa-clock"></i> ${u.hours}</span>
+                        <span class="text-xs font-extrabold text-orange-600">${u.priceRange}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        }).join('');
+    }
+
+    function filterHomeCategory(cat, btn) {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+            b.className = "cat-btn bg-gray-100 text-gray-700 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap";
+        });
+        btn.className = "cat-btn bg-orange-600 text-white px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap";
+        renderHomeUmkm(cat);
+    }
+
+    function toggleAreaMap() {
+        const box = document.getElementById('area-map-container');
+        const btn = document.getElementById('btn-toggle-area-map');
+        const isHidden = box.classList.contains('hidden');
+        box.classList.toggle('hidden');
+        if (isHidden) updateAreaMapCenter();
+        btn.innerText = isHidden ? 'Sembunyikan Peta' : 'Tampilkan Peta';
+    }
+
+    function toggleSearchFilter(key) {
+        searchFilters[key] = !searchFilters[key];
+        const btn = document.getElementById('filter-' + key);
+        if (searchFilters[key]) {
+            btn.classList.add('bg-orange-50', 'border-orange-500', 'text-orange-700');
+            btn.classList.remove('border-gray-300', 'text-gray-700');
+        } else {
+            btn.classList.remove('bg-orange-50', 'border-orange-500', 'text-orange-700');
+            btn.classList.add('border-gray-300', 'text-gray-700');
+        }
+        runSearchAndFilter();
+    }
+
+    function runSearchAndFilter() {
+        const keyword = document.getElementById('search-input').value.toLowerCase();
+        const container = document.getElementById('search-results');
+        let results = [];
+
+        umkmData.forEach(u => {
+            if (searchFilters.open && !u.isOpen) return;
+            const distInfo = getUmkmDistanceInfo(u);
+            if (searchFilters.near && !distInfo.isNear) return;
+
+            u.menus.forEach(m => {
+                if (searchFilters.budget && m.price >= 20000) return;
+                const matchText = m.name.toLowerCase().includes(keyword) || u.name.toLowerCase().includes(keyword) || u.address.toLowerCase().includes(keyword);
+                if (matchText) {
+                    results.push({ umkm: u, menu: m, distInfo });
+                }
+            });
+        });
+
+        results.sort((a, b) => a.distInfo.meters - b.distInfo.meters);
+
+        document.getElementById('search-result-info').innerText = `Ditemukan ${results.length} pilihan menu sesuai kriteria`;
+
+        if (results.length === 0) {
+            container.innerHTML = `<div class="text-center py-10 text-gray-400 text-xs">Tidak ada menu yang cocok dengan filter ini.</div>`;
+            return;
+        }
+
+        container.innerHTML = results.map(item => `
+            <div onclick="openUmkm(${item.umkm.id})" class="bg-white border border-gray-200 p-3 rounded-2xl flex items-center gap-3 cursor-pointer hover:border-orange-400">
+                <img src="${item.menu.img}" alt="${item.menu.name}" onerror="handleImageError(this, '${item.menu.category}')" class="w-16 h-16 rounded-xl object-cover">
+                <div class="flex-1">
+                    <span class="text-[10px] font-semibold text-orange-600">${item.umkm.name} • ${item.distInfo.label}</span>
+                    <h4 class="font-bold text-sm text-gray-900">${item.menu.name}</h4>
+                    <div class="flex justify-between items-center mt-1">
+                        <span class="font-extrabold text-xs text-gray-800">${formatRp(item.menu.price)}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded ${item.umkm.isOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}">
+                            ${item.umkm.isOpen ? 'Buka' : 'Tutup'}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openUmkm(umkmId) {
+        const umkm = umkmData.find(u => u.id === umkmId);
+        if (selectedUmkm && selectedUmkm.id !== umkm.id && cart.length > 0) {
+            if (!confirm("Keranjang berisi menu dari UMKM lain. Ganti UMKM dan kosongkan keranjang?")) return;
+            cart = [];
+            saveState();
+        }
+        selectedUmkm = umkm;
+        const distInfo = getUmkmDistanceInfo(umkm);
+
+        const coverEl = document.getElementById('umkm-cover');
+        coverEl.dataset.fallbackApplied = "0";
+        coverEl.onerror = () => handleImageError(coverEl, umkm.category);
+        coverEl.src = umkm.cover;
+
+        document.getElementById('umkm-title').innerText = umkm.name;
+        document.getElementById('umkm-meta').innerText = `${umkm.type} • ${umkm.hours} • ${distInfo.label}`;
+        document.getElementById('umkm-price-range').innerText = umkm.priceRange;
+
+        document.getElementById('umkm-address-text').innerText = umkm.address;
+        document.getElementById('umkm-distance-note').innerText = distInfo.isReal ? "Jarak garis lurus dari lokasi Anda" : "";
+        document.getElementById('umkm-google-map').src = getGoogleMapsEmbedUrl(umkm);
+        document.getElementById('umkm-gmaps-link').href = getGoogleMapsDirectUrl(umkm);
+
+        const badge = document.getElementById('umkm-status-badge');
+        badge.innerText = umkm.isOpen ? "Buka Sekarang" : "Sedang Tutup";
+        badge.className = umkm.isOpen
+            ? "text-[10px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-700 uppercase"
+            : "text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-600 uppercase";
+
+        renderUmkmMenus('Semua');
+        updateFloatingCart();
+        goToScreen(3);
+    }
+
+    function filterUmkmMenu(cat, btn) {
+        document.querySelectorAll('.menu-tab').forEach(t => {
+            t.className = "menu-tab text-gray-500 pb-2 text-xs font-semibold";
+        });
+        btn.className = "menu-tab text-orange-600 border-b-2 border-orange-600 pb-2 text-xs font-bold";
+        renderUmkmMenus(cat);
+    }
+
+    function renderUmkmMenus(cat) {
+        const list = document.getElementById('umkm-menu-list');
+        const menus = cat === 'Semua' ? selectedUmkm.menus : selectedUmkm.menus.filter(m => m.category === cat);
+
+        list.innerHTML = menus.map(m => `
+            <div class="bg-white border border-gray-200 rounded-2xl p-3 flex items-center gap-3">
+                <img src="${m.img}" alt="${m.name}" onerror="handleImageError(this, '${m.category}')" onclick="openMenuDetail(${m.id})" class="w-20 h-20 rounded-xl object-cover cursor-pointer">
+                <div class="flex-1 cursor-pointer" onclick="openMenuDetail(${m.id})">
+                    <h4 class="font-bold text-sm text-gray-900">${m.name}</h4>
+                    <p class="text-[11px] text-gray-500 line-clamp-2 mt-0.5">${m.desc}</p>
+                    <p class="font-extrabold text-sm text-orange-600 mt-1.5">${formatRp(m.price)}</p>
+                </div>
+                <button onclick="quickAddToCart(${m.id})" class="w-8 h-8 rounded-xl bg-orange-600 text-white font-bold flex items-center justify-center shadow-sm hover:bg-orange-700">
+                    +
+                </button>
+            </div>
+        `).join('');
+    }
+
+    function quickAddToCart(menuId) {
+        if (!selectedUmkm.isOpen) {
+            alert("Maaf, UMKM ini sedang tutup. Silakan pilih UMKM yang buka.");
+            return;
+        }
+        const menu = selectedUmkm.menus.find(m => m.id === menuId);
+        const existing = cart.find(c => c.menu.id === menuId && c.note === "");
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({ umkmId: selectedUmkm.id, menu, qty: 1, note: "" });
+        }
+        saveState();
+        updateFloatingCart();
+    }
+
+    function updateFloatingCart() {
+        const bar = document.getElementById('floating-cart-bar');
+        if (cart.length === 0) {
+            bar.classList.add('hidden');
+            return;
+        }
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        const totalPrice = cart.reduce((sum, item) => sum + (item.menu.price * item.qty), 0);
+        document.getElementById('float-qty').innerText = `${totalQty} item`;
+        document.getElementById('float-total').innerText = formatRp(totalPrice);
+        bar.classList.remove('hidden');
+    }
+
+    function openMenuDetail(menuId) {
+        selectedMenu = selectedUmkm.menus.find(m => m.id === menuId);
+        detailQty = 1;
+        const imgEl = document.getElementById('detail-img');
+        imgEl.dataset.fallbackApplied = "0";
+        imgEl.onerror = () => handleImageError(imgEl, selectedMenu.category);
+        imgEl.src = selectedMenu.img;
+        document.getElementById('detail-name').innerText = selectedMenu.name;
+        document.getElementById('detail-price').innerText = formatRp(selectedMenu.price);
+        document.getElementById('detail-desc').innerText = selectedMenu.desc;
+        document.getElementById('detail-note').value = "";
+        updateDetailTotal();
+        goToScreen(4);
+    }
+
+    function changeDetailQty(delta) {
+        if (detailQty + delta >= 1) {
+            detailQty += delta;
+            updateDetailTotal();
+        }
+    }
+
+    function updateDetailTotal() {
+        document.getElementById('detail-qty').innerText = detailQty;
+        document.getElementById('detail-btn-total').innerText = formatRp(selectedMenu.price * detailQty);
+    }
+
+    function addDetailToCart() {
+        if (!selectedUmkm.isOpen) {
+            alert("Maaf, UMKM ini sedang tutup.");
+            return;
+        }
+        const note = document.getElementById('detail-note').value.trim();
+        cart.push({ umkmId: selectedUmkm.id, menu: selectedMenu, qty: detailQty, note: note });
+        saveState();
+        updateFloatingCart();
+        goToScreen(3);
+    }
+
+    function renderCartScreen() {
+        if (!selectedUmkm && cart.length > 0) {
+            selectedUmkm = umkmData.find(u => u.id === cart[0].umkmId);
+        }
+        document.getElementById('cart-umkm-name').innerText = selectedUmkm ? selectedUmkm.name : "";
+        if (selectedUmkm) {
+            document.getElementById('cart-pickup-address').innerText = selectedUmkm.address;
+            document.getElementById('cart-pickup-map-btn').href = getGoogleMapsDirectUrl(selectedUmkm);
+        }
+
+        const container = document.getElementById('cart-items-container');
+        if (cart.length === 0) {
+            container.innerHTML = `<p class="text-xs text-gray-400 text-center py-6">Keranjang masih kosong.</p>`;
+            updateCartTotal();
+            return;
+        }
+
+        container.innerHTML = cart.map((item, idx) => `
+            <div class="bg-white border border-gray-200 p-3 rounded-xl flex justify-between items-center">
+                <div class="flex-1 pr-2">
+                    <h4 class="font-bold text-xs text-gray-900">${item.menu.name}</h4>
+                    <p class="text-[11px] text-orange-600 font-semibold">${formatRp(item.menu.price)}</p>
+                    ${item.note ? `<p class="text-[10px] text-gray-500 italic mt-0.5">Catatan: "${item.note}"</p>` : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-gray-100 font-bold text-xs">-</button>
+                    <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                    <button onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-orange-600 text-white font-bold text-xs">+</button>
+                </div>
+            </div>
+        `).join('');
+
+        toggleDeliveryFields();
+        updateCartTotal();
+    }
+
+    function updateCartItemQty(index, delta) {
+        cart[index].qty += delta;
+        if (cart[index].qty <= 0) {
+            cart.splice(index, 1);
+        }
+        saveState();
+        updateFloatingCart();
+        if (cart.length === 0) {
+            goToScreen(3);
+        } else {
+            renderCartScreen();
+        }
+    }
+
+    function toggleDeliveryFields() {
+        const method = document.querySelector('input[name="delivery_method"]:checked').value;
+        document.getElementById('delivery-address-box').classList.toggle('hidden', method !== "Diantar Penjual");
+        document.getElementById('preorder-time-box').classList.toggle('hidden', !method.includes("Pre-Order"));
+        document.getElementById('pickup-location-hint').classList.toggle('hidden', method === "Diantar Penjual");
+        updateCartTotal();
+    }
+
+    function getDeliveryFee() {
+        const method = document.querySelector('input[name="delivery_method"]:checked').value;
+        return method === "Diantar Penjual" ? 2000 : 0;
+    }
+
+    function updateCartTotal() {
+        const subtotal = cart.reduce((sum, item) => sum + (item.menu.price * item.qty), 0);
+        const total = subtotal + getDeliveryFee();
+        document.getElementById('cart-total-price').innerText = formatRp(total);
+    }
+
+    function proceedToCheckout() {
+        if (cart.length === 0) return;
+        const method = document.querySelector('input[name="delivery_method"]:checked').value;
+        if (method === "Diantar Penjual" && !document.getElementById('delivery-address').value.trim()) {
+            alert("Mohon isi alamat kos / patokan antar terlebih dahulu.");
+            return;
+        }
+        goToScreen(6);
+    }
+
+    const sellerBankPresets = [
+        { code: "BSI", name: "Bank Syariah Indonesia (BSI)", baseNo: "71829304" },
+        { code: "BRI", name: "Bank Rakyat Indonesia (BRI)", baseNo: "03410108" },
+        { code: "MANDIRI", name: "Bank Mandiri", baseNo: "15800092" }
+    ];
+
+    function getSellerPaymentInfo(umkm, totalAmount) {
+        const store = umkm || selectedUmkm || umkmData[0];
+        const preset = sellerBankPresets[(store.id - 1) % sellerBankPresets.length];
+        const accountNumber = `${preset.baseNo}${String(10 + store.id).padStart(2, '0')}`;
+        const holderName = store.name.toUpperCase();
+        const nmid = `ID10260${String(store.id).padStart(4, '0')}LF${String(100 + store.id)}`;
+        const qrPayload = `LOKAFOOD|QRIS|NMID:${nmid}|MERCHANT:${store.name}|TOTAL:${totalAmount}`;
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(qrPayload)}`;
+
+        return {
+            merchantName: store.name,
+            nmid,
+            qrUrl,
+            bankCode: preset.code,
+            bankName: preset.name,
+            accountNumber,
+            holderName
+        };
+    }
+
+    function getCurrentCheckoutTotal() {
+        const subtotal = cart.reduce((sum, item) => sum + (item.menu.price * item.qty), 0);
+        return subtotal + getDeliveryFee();
+    }
+
+    function updatePaymentPanels() {
+        const payMethod = document.querySelector('input[name="payment_method"]:checked').value;
+        const qrisBox = document.getElementById('qris-payment-box');
+        const tfBox = document.getElementById('transfer-payment-box');
+        const total = getCurrentCheckoutTotal();
+        const info = getSellerPaymentInfo(selectedUmkm, total);
+
+        qrisBox.classList.toggle('hidden', payMethod !== "QRIS");
+        tfBox.classList.toggle('hidden', payMethod !== "Transfer Bank");
+
+        if (payMethod === "QRIS") {
+            document.getElementById('qris-merchant-name').innerText = info.merchantName;
+            document.getElementById('qris-barcode-img').src = info.qrUrl;
+            document.getElementById('qris-nmid-text').innerText = `NMID: ${info.nmid}`;
+            document.getElementById('qris-amount-text').innerText = formatRp(total);
+        } else if (payMethod === "Transfer Bank") {
+            document.getElementById('tf-bank-badge').innerText = info.bankCode;
+            document.getElementById('tf-bank-name').innerText = info.bankName;
+            document.getElementById('tf-account-number').innerText = info.accountNumber;
+            document.getElementById('tf-account-holder').innerText = info.holderName;
+            document.getElementById('tf-amount-text').innerText = formatRp(total);
+        }
+    }
+
+    function toggleQrisBox() {
+        updatePaymentPanels();
+    }
+
+    function copySellerAccount() {
+        const rekText = document.getElementById('tf-account-number').innerText.trim();
+        const label = document.getElementById('copy-rek-label');
+        const showCopied = () => {
+            label.innerText = "Tersalin!";
+            setTimeout(() => { label.innerText = "Salin"; }, 1800);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(rekText).then(showCopied).catch(() => {
+                fallbackCopy(rekText);
+                showCopied();
+            });
+        } else {
+            fallbackCopy(rekText);
+            showCopied();
+        }
+    }
+
+    function fallbackCopy(text) {
+        const tempInput = document.createElement('input');
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+    }
+
+    function renderCheckoutScreen() {
+        const summaryList = document.getElementById('checkout-summary-list');
+        summaryList.innerHTML = cart.map(item => `
+            <div class="flex justify-between">
+                <span>${item.qty}x ${item.menu.name}</span>
+                <span class="font-semibold">${formatRp(item.menu.price * item.qty)}</span>
+            </div>
+        `).join('');
+
+        const fee = getDeliveryFee();
+        if (fee > 0) {
+            summaryList.innerHTML += `
+                <div class="flex justify-between text-gray-500">
+                    <span>Ongkos Antar Penjual</span>
+                    <span>${formatRp(fee)}</span>
+                </div>
+            `;
+        }
+
+        const method = document.querySelector('input[name="delivery_method"]:checked').value;
+        document.getElementById('checkout-method-text').innerText = method;
+
+        const finalTotal = getCurrentCheckoutTotal();
+        document.getElementById('checkout-final-total').innerText = formatRp(finalTotal);
+        updatePaymentPanels();
+    }
+
+    function submitOrder() {
+        const buyerName = document.getElementById('buyer-name').value.trim() || "Mahasiswa Kos";
+        const method = document.querySelector('input[name="delivery_method"]:checked').value;
+        const payMethod = document.querySelector('input[name="payment_method"]:checked').value;
+        const address = document.getElementById('delivery-address').value.trim();
+        const poTime = document.getElementById('preorder-time').value;
+        const total = getCurrentCheckoutTotal();
+        const paymentDetails = getSellerPaymentInfo(selectedUmkm, total);
+
+        const randomCode = "#LF-" + Math.floor(1000 + Math.random() * 9000);
+
+        activeOrder = {
+            code: randomCode,
+            buyer: buyerName,
+            umkm: selectedUmkm,
+            items: [...cart],
+            method: method,
+            address: address,
+            poTime: poTime,
+            payMethod: payMethod,
+            paymentDetails: paymentDetails,
+            total: total
+        };
+
+        currentStage = 1;
+        cart = [];
+        saveState();
+        updateFloatingCart();
+        populateOrderScreen();
+        goToScreen(7);
+    }
+
+    function populateOrderScreen() {
+        if (!activeOrder) return;
+        updateStageUI();
+        document.getElementById('order-code').innerText = activeOrder.code;
+        document.getElementById('order-eta').innerText = activeOrder.method.includes("Pre-Order") ? `Siap pukul ${activeOrder.poTime}` : "10 - 15 menit";
+        document.getElementById('receipt-umkm').innerText = activeOrder.umkm.name;
+        document.getElementById('receipt-umkm-address').innerText = activeOrder.umkm.address;
+        document.getElementById('receipt-gmaps-btn').href = getGoogleMapsDirectUrl(activeOrder.umkm);
+
+        document.getElementById('receipt-items').innerHTML = activeOrder.items.map(i =>
+            `<div>${i.qty}x ${i.menu.name} ${i.note ? `(${i.note})` : ''} - ${formatRp(i.menu.price * i.qty)}</div>`
+        ).join('') + `<div class="text-[11px] text-orange-600 font-semibold mt-1">Penerimaan: ${activeOrder.method} ${activeOrder.address ? `(${activeOrder.address})` : ''}</div>`;
+
+        let payLabel = "Metode Bayar: " + activeOrder.payMethod;
+        if (activeOrder.payMethod === "Transfer Bank" && activeOrder.paymentDetails) {
+            payLabel += ` (${activeOrder.paymentDetails.bankCode} ${activeOrder.paymentDetails.accountNumber})`;
+        }
+        document.getElementById('receipt-pay-method').innerText = payLabel;
+        document.getElementById('receipt-total').innerText = formatRp(activeOrder.total);
+        document.getElementById('nav-order-dot').classList.remove('hidden');
+    }
+
+    function advanceOrderStage() {
+        currentStage = currentStage < 4 ? currentStage + 1 : 1;
+        saveState();
+        updateStageUI();
+    }
+
+    function updateStageUI() {
+        for (let i = 1; i <= 4; i++) {
+            const el = document.getElementById('stage-' + i);
+            const iconBox = el.querySelector('div');
+            if (i <= currentStage) {
+                el.classList.remove('opacity-40');
+                iconBox.classList.remove('bg-gray-300');
+                iconBox.classList.add('bg-green-600');
+            } else {
+                el.classList.add('opacity-40');
+                iconBox.classList.remove('bg-green-600');
+                iconBox.classList.add('bg-gray-300');
+            }
+        }
+    }
+
+    function contactSellerWA() {
+        if (!activeOrder) return;
+        const sellerSimPhone = "6282183569136";
+        let text = `*[STRUK PESANAN TERBAYAR - LOKAFOOD]*\n`;
+        text += `Halo *${activeOrder.umkm.name}*, ada pesanan masuk yang sudah dibayar:\n`;
+        text += `Kode: *${activeOrder.code}*\n`;
+        text += `Pemesan: ${activeOrder.buyer}\n\n`;
+        text += `*Rincian Menu:*\n`;
+        activeOrder.items.forEach(i => {
+            text += `- ${i.qty}x ${i.menu.name} (${formatRp(i.menu.price * i.qty)})${i.note ? ` [Catatan: ${i.note}]` : ''}\n`;
+        });
+        text += `\nPenerimaan: ${activeOrder.method}`;
+        if (activeOrder.address) text += ` (${activeOrder.address})`;
+        if (activeOrder.method.includes("Pre-Order")) text += ` (Jam ${activeOrder.poTime})`;
+        text += `\nMetode Bayar: *${activeOrder.payMethod}* (Status: *SUDAH DIBAYAR*)`;
+        text += `\n*Total Bayar: ${formatRp(activeOrder.total)}*`;
+
+        const url = `https://wa.me/${sellerSimPhone}?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+    }
+
+    function checkActiveOrder() {
+        if (activeOrder) {
+            populateOrderScreen();
+            goToScreen(7);
+        } else {
+            alert("Belum ada pesanan aktif. Silakan pilih UMKM di Beranda terlebih dahulu.");
+        }
+    }
+
+    function resetAndGoHome() {
+        goToScreen(1);
+    }
+
+    renderHomeUmkm('Semua');
+    requestUserLocation();
+
+    const spotlightSlides = [
+        {
+            umkmId: 3,
+            tag: "Promo Hari Ini",
+            title: "Cafe Pulo Indah • Coffee Latte 10% OFF",
+            caption: "PULO INDAH PROMO! Coffee latte 10% off & aneka minuman segar.",
+            img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80",
+            category: "Minuman"
+        },
+        {
+            umkmId: 16,
+            tag: "Favorit Kos",
+            title: "Bakso Krispi • Gurih Renyah",
+            caption: "Bakso krispi dengan kerenyahan setiap gigitan, pas buat camilan.",
+            img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80",
+            category: "Cemilan"
+        },
+        {
+            umkmId: 1,
+            tag: "Paket Hemat",
+            title: "Ayam Geprek Barokah • Bundling Mahasiswa",
+            caption: "Paket Geprek Hemat + Nasi & Es Teh, pedasnya bikin nagih.",
+            img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80",
+            category: "Makanan"
+        },
+        {
+            umkmId: 18,
+            tag: "Sorotan Cafe",
+            title: "Dapur Rumoh • Sanger & Nongkrong Sore",
+            caption: "Racikan kopi sanger khas Aceh yang pas untuk teman diskusi.",
+            img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&q=80",
+            category: "Minuman"
+        }
+    ];
+
+    let spotlightIndex = 0;
+    let spotlightTimer = null;
+
+    function renderSpotlightCarousel() {
+        const track = document.getElementById('spotlight-track');
+        const dots = document.getElementById('spotlight-dots');
+        if (!track || !dots) return;
+
+        track.innerHTML = spotlightSlides.map((s) => `
+            <div onclick="openUmkm(${s.umkmId})" class="spotlight-slide">
+                <img src="${s.img}" alt="${s.title}" onerror="handleImageError(this, '${s.category}')" class="spotlight-img">
+                <div class="min-w-0 flex-1 text-left">
+                    <p class="text-xs font-extrabold text-gray-900 truncate">${s.title}</p>
+                    <p class="text-[11px] text-gray-600 leading-snug line-clamp-2 mt-0.5">${s.caption}</p>
+                </div>
+                <span class="text-orange-600 text-xs font-bold shrink-0"><i class="fa-solid fa-chevron-right"></i></span>
+            </div>
+        `).join('');
+
+        dots.innerHTML = spotlightSlides.map((_, idx) => `
+            <button type="button" onclick="setSpotlightSlide(${idx})" class="spotlight-dot ${idx === 0 ? 'w-4 bg-orange-600' : 'w-1.5 bg-orange-200'}" aria-label="Slide ${idx + 1}"></button>
+        `).join('');
+
+        updateSpotlightBadge(0);
+        startSpotlightAutoSlide();
+    }
+
+    function updateSpotlightBadge(idx) {
+        const badge = document.getElementById('spotlight-badge');
+        const dots = document.querySelectorAll('#spotlight-dots .spotlight-dot');
+        if (badge && spotlightSlides[idx]) {
+            badge.innerText = spotlightSlides[idx].tag;
+        }
+        dots.forEach((d, i) => {
+            d.className = "spotlight-dot " + (i === idx ? "w-4 bg-orange-600" : "w-1.5 bg-orange-200");
+        });
+    }
+
+    function setSpotlightSlide(idx) {
+        const track = document.getElementById('spotlight-track');
+        if (!track) return;
+        spotlightIndex = idx % spotlightSlides.length;
+        track.scrollTo({ left: spotlightIndex * track.clientWidth, behavior: 'smooth' });
+        updateSpotlightBadge(spotlightIndex);
+    }
+
+    function startSpotlightAutoSlide() {
+        if (spotlightTimer) clearInterval(spotlightTimer);
+        spotlightTimer = setInterval(() => {
+            spotlightIndex = (spotlightIndex + 1) % spotlightSlides.length;
+            setSpotlightSlide(spotlightIndex);
+        }, 3500);
+    }
+
+    renderSpotlightCarousel();
+
+    if (activeOrder) {
+        document.getElementById('nav-order-dot').classList.remove('hidden');
+    }
+</script>
+<script>
+    (function() {
+        const hideSplash = () => {
+            const splash = document.getElementById('splash-screen');
+            if (splash && !splash.classList.contains('fade-out')) {
+                setTimeout(() => {
+                    splash.classList.add('fade-out');
+                    setTimeout(() => splash.remove(), 750);
+                }, 2200);
+            }
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', hideSplash);
+        } else {
+            hideSplash();
+        }
+        setTimeout(hideSplash, 2800);
+    })();
+</script>
+</body>
+</html>
